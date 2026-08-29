@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento de Instalación · BOADENT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%B7%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style id="app-style">
+  :root {
+    --bg: #F2F4FA;
+    --surface: #FFFFFF;
+    --surface-2: #EBEEF7;
+    --line: #DCE2EE;
+    --ink: #142042;
+    --ink-muted: #5B677E;
+    --navy: #203E8E;
+    --navy-strong: #16296B;
+    --orange: #EA6723;
+    --success: #1E9E64;
+    --success-bg: #E4F6ED;
+    --critical: #D64545;
+    --critical-bg: #FBE7E7;
+    --pending-bg: #ECEEF3;
+    --pending-ink: #6B7686;
+    --arrived-bg: #E7ECFB;
+    --arrived-ink: #2C4590;
+    --installing-bg: #FDECE0;
+    --installing-ink: #B9500F;
+    --brand-navy: #203E8E;
+    --brand-navy-deep: #16296B;
+    --brand-orange: #EA6723;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(20,32,66,.06), 0 8px 24px -12px rgba(20,32,66,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0C1220;
+      --surface: #131C31;
+      --surface-2: #1A2540;
+      --line: #29365A;
+      --ink: #E9EDF8;
+      --ink-muted: #94A1C2;
+      --navy: #7C9AEE;
+      --navy-strong: #B3C4F5;
+      --orange: #FF9757;
+      --success: #4CDB9E;
+      --success-bg: #10301F;
+      --critical: #FF7373;
+      --critical-bg: #3A1717;
+      --pending-bg: #1C2740;
+      --pending-ink: #94A1C2;
+      --arrived-bg: #1E2B57;
+      --arrived-ink: #B3C4F5;
+      --installing-bg: #3A2414;
+      --installing-ink: #FFB27F;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1220;
+    --surface: #131C31;
+    --surface-2: #1A2540;
+    --line: #29365A;
+    --ink: #E9EDF8;
+    --ink-muted: #94A1C2;
+    --navy: #7C9AEE;
+    --navy-strong: #B3C4F5;
+    --orange: #FF9757;
+    --success: #4CDB9E;
+    --success-bg: #10301F;
+    --critical: #FF7373;
+    --critical-bg: #3A1717;
+    --pending-bg: #1C2740;
+    --pending-ink: #94A1C2;
+    --arrived-bg: #1E2B57;
+    --arrived-ink: #B3C4F5;
+    --installing-bg: #3A2414;
+    --installing-ink: #FFB27F;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .display { font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; text-wrap: balance; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--navy); }
+  button { font-family: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--brand-orange); outline-offset: 2px;
+  }
+
+  .shell { max-width: 780px; margin: 0 auto; padding: 0 20px 64px; }
+
+  /* ---- Top bar ---- */
+  .topbar {
+    background: linear-gradient(135deg, var(--brand-navy-deep), var(--brand-navy));
+    color: #fff;
+    padding: 28px 20px 26px;
+  }
+  .topbar-inner { max-width: 780px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.14);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand-word { font-family: "Manrope"; font-weight: 800; font-size: 15px; letter-spacing: .06em; }
+  .page-title { font-size: 22px; font-weight: 800; margin: 14px 0 4px; }
+  .page-sub { font-size: 13.5px; color: rgba(255,255,255,.72); }
+  .lock-btn {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); color: #fff;
+    border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .lock-btn:hover { background: rgba(255,255,255,.22); }
+  .lock-btn.unlocked { background: var(--brand-orange); border-color: transparent; }
+
+  /* ---- Connection banner ---- */
+  .conn-banner {
+    background: #3A2414; color: #FFB27F; font-size: 12.5px; text-align: center; padding: 8px 16px;
+  }
+
+  /* ---- Summary ---- */
+  .summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; margin-top: -18px; box-shadow: var(--shadow); position: relative; z-index: 2;
+  }
+  .summary-cell { background: var(--surface); padding: 16px 14px; text-align: center; }
+  .summary-num { font-family: "Manrope"; font-weight: 800; font-size: 26px; }
+  .summary-label { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    margin-top: 18px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; font-size: 13px; color: var(--ink-muted);
+  }
+  .meta-row b { color: var(--ink); font-weight: 600; }
+  .meta-row .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
+
+  /* ---- Section heading ---- */
+  .section-head { margin: 34px 0 14px; }
+  .section-head h2 { font-size: 16px; font-weight: 800; margin: 0 0 2px; }
+  .section-head p { font-size: 13px; color: var(--ink-muted); margin: 0; }
+
+  /* ---- Status banner (highlight de en qué parte van) ---- */
+  .status-banner {
+    margin-top: 14px; padding: 16px 18px; border-radius: var(--radius);
+    display: flex; align-items: flex-start; gap: 12px; border: 1px solid transparent;
+  }
+  .status-banner .sb-icon {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 17px;
+  }
+  .status-banner .sb-title { font-family: "Manrope"; font-weight: 800; font-size: 14.5px; }
+  .status-banner .sb-sub { font-size: 12.5px; margin-top: 2px; opacity: .85; }
+  .status-banner.sb-active { background: var(--installing-bg); border-color: var(--installing-ink); color: var(--installing-ink); }
+  .status-banner.sb-active .sb-icon { background: rgba(0,0,0,.06); }
+  .status-banner.sb-done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .status-banner.sb-done .sb-icon { background: rgba(0,0,0,.06); }
+  .status-banner.sb-idle { background: var(--surface-2); border-color: var(--line); color: var(--ink-muted); }
+  .status-banner.sb-idle .sb-icon { background: var(--surface); }
+
+  /* ---- Transit (ruta Valencia -> La Base) ---- */
+  .transit-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px;
+  }
+  .transit-meta { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 14px; }
+  .transit-track { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
+  .wp-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink-muted); cursor: default; white-space: nowrap;
+  }
+  .wp-chip.is-passed { background: var(--success-bg); color: var(--success); border-color: transparent; }
+  .wp-chip.is-current { background: var(--brand-orange); color: #fff; border-color: transparent; }
+  button.wp-chip { cursor: pointer; font-family: inherit; }
+  button.wp-chip:hover { border-color: var(--brand-orange); }
+  .wp-arrow { color: var(--line); font-size: 12px; padding: 0 4px; flex-shrink: 0; }
+
+  /* ---- Site cards ---- */
+  .sites { display: flex; flex-direction: column; gap: 14px; }
+  .site-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .site-head { display: flex; gap: 12px; padding: 16px 18px 14px; align-items: flex-start; }
+  .site-num {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--surface-2); color: var(--ink-muted);
+    font-family: "IBM Plex Mono"; font-weight: 600; font-size: 13px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .site-head.is-done .site-num { background: var(--success-bg); color: var(--success); }
+  .site-info { flex: 1; min-width: 0; }
+  .site-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .site-name { font-family: "Manrope"; font-weight: 800; font-size: 16.5px; }
+  .site-units { font-size: 12px; color: var(--ink-muted); }
+  .site-window { font-size: 12.5px; color: var(--ink-muted); margin-top: 3px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill-pending { background: var(--pending-bg); color: var(--pending-ink); }
+  .pill-arrived { background: var(--arrived-bg); color: var(--arrived-ink); }
+  .pill-installing { background: var(--installing-bg); color: var(--installing-ink); }
+  .pill-done { background: var(--success-bg); color: var(--success); }
+  .pill-flag { background: var(--critical-bg); color: var(--critical); }
+
+  .site-body { padding: 0 18px 18px; border-top: 1px solid var(--line); }
+  .site-notes { font-size: 13.5px; color: var(--ink); margin: 14px 0 0; white-space: pre-wrap; }
+  .site-notes.empty { color: var(--ink-muted); font-style: italic; }
+  .site-updated { font-size: 11.5px; color: var(--ink-muted); margin-top: 8px; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 14px; }
+  .photo-thumb { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 1; background: var(--surface-2); border: 1px solid var(--line); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  .photo-thumb .rm {
+    position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(20,20,30,.65); color: #fff; border: none; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+
+  /* ---- Edit controls ---- */
+  .edit-zone { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .status-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .status-btns button {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .status-btns button.active { border-color: transparent; }
+  .status-btns button.active.st-pending { background: var(--pending-bg); color: var(--pending-ink); }
+  .status-btns button.active.st-arrived { background: var(--arrived-bg); color: var(--arrived-ink); }
+  .status-btns button.active.st-installing { background: var(--installing-bg); color: var(--installing-ink); }
+  .status-btns button.active.st-done { background: var(--success-bg); color: var(--success); }
+  .flag-btn { border: 1px solid var(--critical); color: var(--critical); background: transparent; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .flag-btn.active { background: var(--critical); color: #fff; }
+
+  textarea.note-input {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    font-family: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); resize: vertical; min-height: 60px;
+  }
+  .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary { background: var(--brand-navy); color: #fff; }
+  .btn-primary:hover { background: var(--brand-navy-deep); }
+  .btn-ghost { background: var(--surface-2); color: var(--ink); }
+  .btn-ghost:hover { background: var(--line); }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .save-note { font-size: 11.5px; color: var(--ink-muted); }
+
+  /* ---- Lock modal ---- */
+  .backdrop { position: fixed; inset: 0; background: rgba(10,15,30,.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .modal { background: var(--surface); border-radius: var(--radius); padding: 26px; max-width: 340px; width: 100%; box-shadow: var(--shadow); }
+  .modal h3 { margin: 0 0 6px; font-size: 17px; }
+  .modal p { margin: 0 0 16px; font-size: 13px; color: var(--ink-muted); }
+  .modal input {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 16px;
+    font-family: "IBM Plex Mono"; letter-spacing: .12em; text-align: center; background: var(--surface); color: var(--ink);
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .modal-actions .btn { flex: 1; }
+  .modal-error { color: var(--critical); font-size: 12px; margin-top: 8px; min-height: 16px; }
+  select.tech-select {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font-size: 13.5px;
+    background: var(--surface); color: var(--ink); margin-top: 10px; font-family: inherit;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 13px;
+    font-weight: 600; box-shadow: var(--shadow); z-index: 60; opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  .footer-note { text-align: center; font-size: 11.5px; color: var(--ink-muted); margin-top: 40px; }
+
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,18,.9); display: flex; align-items: center; justify-content: center; z-index: 70; padding: 24px; }
+  .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+  .lightbox-close { position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,.15); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<!--
+  ============================================================
+  CONFIGURACIÓN DE FIREBASE — léelo antes de publicar en Netlify
+  ============================================================
+  1. Ve a https://console.firebase.google.com, crea un proyecto gratis.
+  2. Dentro del proyecto: "Compilación" -> "Realtime Database" -> "Crear base de datos"
+     (elige cualquier ubicación, modo "prueba" está bien para empezar).
+  3. "Compilación" -> "Authentication" -> pestaña "Sign-in method" -> habilita "Anónimo".
+  4. En "Configuración del proyecto" (el engranaje) -> baja a "Tus apps" -> agrega una app Web (</>)
+     -> copia el objeto firebaseConfig que te muestra.
+  5. Pega esos valores reemplazando el objeto FIREBASE_CONFIG más abajo, en el bloque <script>.
+  6. En Realtime Database -> pestaña "Reglas", pega esto y publica:
+     {
+       "rules": {
+         "boadent_tracking": {
+           ".read": true,
+           ".write": "auth != null"
+         }
+       }
+     }
+  ============================================================
+-->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script id="app-script">
+(function () {
+  "use strict";
+
+  // ============================================================
+  // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (paso 4 de la nota de arriba)
+  // ============================================================
+  var FIREBASE_CONFIG = {
+    apiKey: "PEGA_TU_API_KEY",
+    authDomain: "PEGA_TU_PROYECTO.firebaseapp.com",
+    databaseURL: "https://PEGA_TU_PROYECTO-default-rtdb.firebaseio.com",
+    projectId: "PEGA_TU_PROYECTO",
+    storageBucket: "PEGA_TU_PROYECTO.appspot.com",
+    messagingSenderId: "PEGA_TU_ID",
+    appId: "PEGA_TU_APP_ID"
+  };
+  var ROOT_PATH = "boadent_tracking";
+
+  var BRAND_MARK = "data:image/jpeg;base64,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avpf7NjF8+Hm4X7ar7j4/wDteUoqniqanbvo/vPLZvGnjzWE8rTtAe13ceYIGJH4vgD8qpWXwq8Qazctd63fJbtIcuzN50rf0/WvT9Y17TdBtjPqN3HAv8IY5Z/YL1NeSeMPibe68Hs9OD2VgchjnEko9yOg9h+JrhxtOhS1xVRzfbb8tj0suq4mvpg6UacesrX/ABe/oJrl9oHhTdYeHIxdagvyy6lMQ5iPcR9g3uBx7npxbMzsWZizMckk5JPrSUV87WrOo9rLolsv67n1eHw6oxtdt9W93/XYKKKKxOgKKKKACiiigAooooAKKKKACiiigAooooA0tI8R6toLE6bfzW4Y5ZAcox91ORWrc/ErxVcxmM6oYwepiiRT+eK5iit4YmtCPLGbS9Wc08JQqS55wTfdpEtzdT3kzT3M0s8rdXkYsx/E1FRRWLd9WdCSSsgooopDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoowaMGgAoowaMGgAoowaMGgAoowaMGgAoowaMGgAoowaMGgAoowaMGgAoowaMGgAoowaMGgD//2Q==";
+
+  var EDIT_PIN = "290826";
+  var STATUS_ORDER = ["pending", "arrived", "installing", "done"];
+  var STATUS_LABEL = { pending: "Pendiente", arrived: "Equipo en sitio", installing: "Instalación en curso", done: "Instalación completada" };
+
+  var DEFAULT_STATE = {
+    meta: { client: "Tu Odontólogo Favorito", totalUnits: 11, technicians: ["Gonzalo Hernández", "Jesús"], lastEditor: null, lastEditedAt: null },
+    transit: {
+      from: "Valencia (Carabobo)", to: "La Base — Barquisimeto (Lara)", currentIndex: -1, updatedAt: null,
+      waypoints: [
+        { id: "valencia", name: "Valencia (salida)" },
+        { id: "tocuyito", name: "Tocuyito" },
+        { id: "sabana-parra", name: "Sabana de Parra" },
+        { id: "nirgua", name: "Nirgua" },
+        { id: "chivacoa", name: "Chivacoa" },
+        { id: "urachiche", name: "Urachiche" },
+        { id: "yaritagua", name: "Yaritagua" },
+        { id: "barquisimeto", name: "Barquisimeto (llegada)" }
+      ]
+    },
+    sites: [
+      { id: "base", order: 1, name: "La Base", units: 7, window: "Sábado 29/08 · 1ª parada de la ruta", tracksInstall: false,
+        statusLabels: { pending: "Pendiente", arrived: "Camión llegando a Base", installing: "Descargando unidades", done: "7 unidades descargadas en Base" },
+        status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "quibor", order: 2, name: "Quíbor", units: 2, window: "Sábado 29/08 · 22:00–02:00", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "tocuyo", order: 3, name: "El Tocuyo", units: 2, window: "Sábado 29/08 · 17:30–21:30", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "oeste", order: 4, name: "Oeste", units: 2, window: "Domingo 30/08 · 08:00–11:30", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "centro", order: 5, name: "Centro", units: 2, window: "Domingo 30/08 · 13:00–16:30", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "cabudare", order: 6, name: "Cabudare", units: 2, window: "Domingo 30/08 · 17:00–21:30", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] },
+      { id: "cuji", order: 7, name: "El Cují", units: 1, window: "Domingo 30/08 · 22:00–00:00", status: "pending", flagged: false, flagNote: "", notes: "", updatedAt: null, photos: [] }
+    ]
+  };
+
+  var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  var editMode = false;
+  var currentTech = state.meta.technicians[0];
+  var dbRoot = null;
+  var dbReady = false;
+  var configMissing = FIREBASE_CONFIG.apiKey.indexOf("PEGA_") === 0;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function fmtDate(iso) {
+    if (!iso) return null;
+    var d = new Date(iso);
+    var days = ["dom", "lun", "mar", "mié", "jué", "vie", "sáb"];
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    return days[d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + " · " + hh + ":" + mm;
+  }
+
+  function installSites() { return state.sites.filter(function (s) { return s.tracksInstall !== false; }); }
+  function labelsFor(site) { return site.statusLabels || STATUS_LABEL; }
+  function unitsInstalled() {
+    return installSites().filter(function (s) { return s.status === "done"; }).reduce(function (a, s) { return a + s.units; }, 0);
+  }
+  function sitesDone() { return installSites().filter(function (s) { return s.status === "done"; }).length; }
+  function sitesFlagged() { return state.sites.filter(function (s) { return s.flagged; }).length; }
+  function findSite(id) { return state.sites.find(function (s) { return s.id === id; }); }
+
+  // ---------------- Firebase shape helpers ----------------
+  // Firebase guarda "sites" como mapa {id: site} para poder actualizar una sede
+  // sin tener que reenviar las fotos de las otras 6. En memoria seguimos usando
+  // un arreglo (más simple para el resto del código).
+  function toFirebaseShape(st) {
+    var map = {};
+    st.sites.forEach(function (s) { map[s.id] = s; });
+    return { meta: st.meta, transit: st.transit, sites: map };
+  }
+  function fromFirebaseShape(data) {
+    var arr = Object.keys(data.sites || {}).map(function (k) { return data.sites[k]; });
+    arr.sort(function (a, b) { return a.order - b.order; });
+    return { meta: data.meta, transit: data.transit, sites: arr };
+  }
+
+  // ---------------- Rendering ----------------
+
+  function render() {
+    var app = $("#app");
+    app.innerHTML =
+      topbarHtml() +
+      (configMissing ? '<div class="conn-banner">⚠ Firebase no está configurado todavía — los cambios solo se guardan en este dispositivo. Revisa el comentario al inicio del archivo HTML.</div>' : '') +
+      '<div class="shell">' +
+        summaryHtml() +
+        metaRowHtml() +
+        statusBannerHtml() +
+        '<div class="section-head"><h2>En ruta desde Valencia</h2><p>Ubicación aproximada del camión — se actualiza por parada, no es GPS en vivo.</p></div>' +
+        transitHtml() +
+        '<div class="section-head"><h2>Sedes de instalación</h2><p>Orden de ruta según el cronograma acordado — 6 sedes, 11 unidades en total.</p></div>' +
+        '<div class="sites">' + state.sites.map(siteCardHtml).join("") + '</div>' +
+        '<p class="footer-note">BOADENT · Página de seguimiento en vivo del itinerario de instalación</p>' +
+      '</div>';
+    bindEvents();
+  }
+
+  function topbarHtml() {
+    return '' +
+    '<div class="topbar"><div class="topbar-inner">' +
+      '<div>' +
+        '<div class="brand"><span class="brand-mark"><img src="' + BRAND_MARK + '" alt="BOADENT"></span><span class="brand-word">BOADENT</span></div>' +
+        '<h1 class="page-title">Seguimiento de instalación</h1>' +
+        '<div class="page-sub">' + esc(state.meta.client) + ' · ' + state.meta.totalUnits + ' unidades Onix Deoca</div>' +
+      '</div>' +
+      '<button class="lock-btn' + (editMode ? " unlocked" : "") + '" id="lock-toggle">' +
+        (editMode ? lockOpenIcon() + " Modo técnico" : lockClosedIcon() + " Acceso técnico") +
+      '</button>' +
+    '</div></div>';
+  }
+
+  function lockClosedIcon() { return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4" stroke="currentColor" stroke-width="2"/></svg>'; }
+  function lockOpenIcon() { return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2" stroke="currentColor" stroke-width="2"/></svg>'; }
+
+  function summaryHtml() {
+    var flagged = sitesFlagged();
+    return '' +
+    '<div class="summary">' +
+      '<div class="summary-cell"><div class="summary-num mono">' + unitsInstalled() + '<span style="font-size:15px;color:var(--ink-muted)">/' + state.meta.totalUnits + '</span></div><div class="summary-label">Unidades instaladas</div></div>' +
+      '<div class="summary-cell"><div class="summary-num mono">' + sitesDone() + '<span style="font-size:15px;color:var(--ink-muted)">/' + installSites().length + '</span></div><div class="summary-label">Sedes completadas</div></div>' +
+      '<div class="summary-cell"><div class="summary-num mono" style="color:' + (flagged ? "var(--critical)" : "var(--ink)") + '">' + flagged + '</div><div class="summary-label">Incidencias abiertas</div></div>' +
+    '</div>';
+  }
+
+  function metaRowHtml() {
+    var updated = state.meta.lastEditedAt ? fmtDate(state.meta.lastEditedAt) : "Sin actualizaciones aún";
+    return '' +
+    '<div class="meta-row">' +
+      '<span>Técnico(s) asignado(s): <b>' + state.meta.technicians.join(" · ") + '</b></span>' +
+      '<span class="dot"></span>' +
+      '<span>Última actualización: <b class="mono">' + esc(updated) + '</b>' + (state.meta.lastEditor ? ' — ' + esc(state.meta.lastEditor) : '') + '</span>' +
+    '</div>';
+  }
+
+  function activeSite() {
+    return state.sites.filter(function (s) { return s.tracksInstall === false; })
+      .concat(installSites())
+      .find(function (s) { return s.status === "arrived" || s.status === "installing"; });
+  }
+
+  function statusBannerHtml() {
+    var t = state.transit;
+    if (t.currentIndex >= 0 && t.currentIndex < t.waypoints.length - 1) {
+      var wp = t.waypoints[t.currentIndex];
+      return '<div class="status-banner sb-active">' +
+        '<span class="sb-icon">🚚</span>' +
+        '<div><div class="sb-title">El camión va pasando por ' + esc(wp.name) + '</div>' +
+        '<div class="sb-sub">Rumbo a La Base · actualizado ' + esc(fmtDate(t.updatedAt) || "—") + '</div></div>' +
+      '</div>';
+    }
+    var arrivedAtBase = t.currentIndex === t.waypoints.length - 1;
+    var active = activeSite();
+    if (active) {
+      return '<div class="status-banner sb-active">' +
+        '<span class="sb-icon">📍</span>' +
+        '<div><div class="sb-title">Ahora mismo: ' + esc(labelsFor(active)[active.status]) + ' — ' + esc(active.name) + '</div>' +
+        '<div class="sb-sub">Actualizado ' + esc(fmtDate(active.updatedAt) || "—") + '</div></div>' +
+      '</div>';
+    }
+    if (installSites().length && sitesDone() === installSites().length) {
+      return '<div class="status-banner sb-done">' +
+        '<span class="sb-icon">✅</span>' +
+        '<div><div class="sb-title">Instalación completada en las 6 sedes</div>' +
+        '<div class="sb-sub">Gracias por confiar en BOADENT</div></div>' +
+      '</div>';
+    }
+    return '<div class="status-banner sb-idle">' +
+      '<span class="sb-icon">🕐</span>' +
+      '<div><div class="sb-title">' + (arrivedAtBase ? "Camión en Barquisimeto — esperando descarga" : "El itinerario aún no ha comenzado") + '</div>' +
+      '<div class="sb-sub">Aquí verás cada actualización en tiempo real</div></div>' +
+    '</div>';
+  }
+
+  function transitHtml() {
+    var t = state.transit;
+    var chips = t.waypoints.map(function (wp, i) {
+      var cls = i < t.currentIndex ? "is-passed" : (i === t.currentIndex ? "is-current" : "");
+      var icon = i < t.currentIndex ? "✓ " : "";
+      var tag = editMode ? "button" : "span";
+      var attr = editMode ? ' data-set-waypoint="' + i + '"' : "";
+      return '<' + tag + ' class="wp-chip ' + cls + '"' + attr + '>' + icon + esc(wp.name) + '</' + tag + '>';
+    });
+    var track = chips.map(function (c, i) { return c + (i < chips.length - 1 ? '<span class="wp-arrow">→</span>' : ""); }).join("");
+    return '' +
+    '<div class="transit-card">' +
+      '<div class="transit-meta">' + esc(t.from) + ' → ' + esc(t.to) + ' · ≈185&nbsp;km, referencia 3–4&nbsp;h por carretera' + (editMode ? ' · toca una parada para marcarla como posición actual' : '') + '</div>' +
+      '<div class="transit-track">' + track + '</div>' +
+    '</div>';
+  }
+
+  function pillHtml(site) {
+    var cls = { pending: "pill-pending", arrived: "pill-arrived", installing: "pill-installing", done: "pill-done" }[site.status];
+    var out = '<span class="pill ' + cls + '">' + labelsFor(site)[site.status] + '</span>';
+    if (site.flagged) out += ' <span class="pill pill-flag">Incidencia</span>';
+    return out;
+  }
+
+  function photoGridHtml(site, editable) {
+    if (!site.photos.length && !editable) return "";
+    var thumbs = site.photos.map(function (p, i) {
+      return '<div class="photo-thumb">' +
+        '<img src="' + p.data + '" data-lightbox="' + esc(p.data) + '" alt="Foto de instalación en ' + esc(site.name) + '">' +
+        (editable ? '<button class="rm" data-rm-photo="' + site.id + '|' + i + '" title="Eliminar foto">✕</button>' : '') +
+      '</div>';
+    }).join("");
+    return '<div class="photo-grid">' + thumbs + '</div>';
+  }
+
+  function siteCardHtml(site) {
+    var notes = site.notes
+      ? '<p class="site-notes">' + esc(site.notes) + '</p>'
+      : (editMode ? "" : '<p class="site-notes empty">Sin notas del técnico todavía.</p>');
+
+    var editZone = "";
+    if (editMode) {
+      editZone = '' +
+        '<div class="edit-zone">' +
+          '<div class="status-btns" data-status-group="' + site.id + '">' +
+            STATUS_ORDER.map(function (st) {
+              return '<button class="' + (site.status === st ? "active st-" + st : "") + '" data-set-status="' + site.id + '|' + st + '">' + labelsFor(site)[st] + '</button>';
+            }).join("") +
+            '<button class="flag-btn' + (site.flagged ? " active" : "") + '" data-toggle-flag="' + site.id + '">' + (site.flagged ? "Incidencia activa" : "Marcar incidencia") + '</button>' +
+          '</div>' +
+          '<textarea class="note-input" placeholder="Notas para el cliente (ej. detalles de la instalación, observaciones)..." data-note-input="' + site.id + '">' + esc(site.notes) + '</textarea>' +
+          '<div class="row-actions">' +
+            '<button class="btn btn-primary" data-save-note="' + site.id + '">Guardar nota</button>' +
+            '<label class="btn btn-ghost file-btn">Adjuntar fotos<input type="file" accept="image/*" capture="environment" multiple data-photo-input="' + site.id + '"></label>' +
+            '<span class="save-note" data-photo-status="' + site.id + '"></span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '' +
+    '<div class="site-card">' +
+      '<div class="site-head' + (site.status === "done" ? " is-done" : "") + '">' +
+        '<div class="site-num mono">' + String(site.order).padStart(2, "0") + '</div>' +
+        '<div class="site-info">' +
+          '<div class="site-name-row"><span class="site-name">' + esc(site.name) + '</span><span class="site-units">' + site.units + ' unidad' + (site.units > 1 ? "es" : "") + '</span></div>' +
+          '<div class="site-window">' + esc(site.window) + '</div>' +
+        '</div>' +
+        '<div>' + pillHtml(site) + '</div>' +
+      '</div>' +
+      '<div class="site-body">' +
+        notes +
+        (site.flagged && site.flagNote ? '<p class="site-notes" style="color:var(--critical)">⚠ ' + esc(site.flagNote) + '</p>' : "") +
+        photoGridHtml(site, editMode) +
+        (site.updatedAt ? '<div class="site-updated mono">Actualizado ' + esc(fmtDate(site.updatedAt)) + '</div>' : "") +
+        editZone +
+      '</div>' +
+    '</div>';
+  }
+
+  // ---------------- Events ----------------
+
+  function bindEvents() {
+    var lockBtn = $("#lock-toggle");
+    if (lockBtn) lockBtn.addEventListener("click", function () {
+      if (editMode) { editMode = false; render(); }
+      else openLockModal();
+    });
+
+    $all("[data-set-status]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-set-status").split("|");
+        setStatus(parts[0], parts[1]);
+      });
+    });
+
+    $all("[data-set-waypoint]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setWaypoint(parseInt(btn.getAttribute("data-set-waypoint"), 10));
+      });
+    });
+
+    $all("[data-toggle-flag]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-toggle-flag");
+        toggleFlag(id);
+      });
+    });
+
+    $all("[data-save-note]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-save-note");
+        var ta = $('[data-note-input="' + id + '"]');
+        saveNote(id, ta.value);
+      });
+    });
+
+    $all("[data-photo-input]").forEach(function (input) {
+      input.addEventListener("change", function (e) {
+        var id = input.getAttribute("data-photo-input");
+        handlePhotoFiles(id, e.target.files);
+      });
+    });
+
+    $all("[data-rm-photo]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-rm-photo").split("|");
+        removePhoto(parts[0], parseInt(parts[1], 10));
+      });
+    });
+
+    $all("[data-lightbox]").forEach(function (img) {
+      img.addEventListener("click", function () { openLightbox(img.getAttribute("data-lightbox")); });
+    });
+  }
+
+  function setStatus(id, status) {
+    var site = findSite(id);
+    site.status = status;
+    site.updatedAt = new Date().toISOString();
+    persist("site:" + id, "Estado actualizado: " + labelsFor(site)[status] + " — " + site.name);
+  }
+
+  function setWaypoint(index) {
+    state.transit.currentIndex = index;
+    state.transit.updatedAt = new Date().toISOString();
+    persist("transit", "Ubicación actualizada: " + state.transit.waypoints[index].name);
+  }
+
+  function toggleFlag(id) {
+    var site = findSite(id);
+    if (site.flagged) {
+      site.flagged = false; site.flagNote = "";
+      persist("site:" + id, "Incidencia resuelta en " + site.name);
+    } else {
+      var note = window.prompt("Describe brevemente la incidencia en " + site.name + ":", "");
+      if (note === null) return;
+      site.flagged = true; site.flagNote = note;
+      site.updatedAt = new Date().toISOString();
+      persist("site:" + id, "Incidencia registrada en " + site.name);
+    }
+  }
+
+  function saveNote(id, text) {
+    var site = findSite(id);
+    site.notes = text.trim();
+    site.updatedAt = new Date().toISOString();
+    persist("site:" + id, "Nota guardada — " + site.name);
+  }
+
+  function removePhoto(id, idx) {
+    var site = findSite(id);
+    site.photos.splice(idx, 1);
+    persist("site:" + id, "Foto eliminada — " + site.name);
+  }
+
+  function handlePhotoFiles(id, files) {
+    if (!files || !files.length) return;
+    var statusEl = $('[data-photo-status="' + id + '"]');
+    if (statusEl) statusEl.textContent = "Procesando " + files.length + " foto(s)...";
+    var site = findSite(id);
+    var tasks = Array.prototype.map.call(files, compressImage);
+    Promise.all(tasks).then(function (dataUrls) {
+      dataUrls.forEach(function (d) { if (d) site.photos.push({ data: d, ts: new Date().toISOString() }); });
+      site.updatedAt = new Date().toISOString();
+      if (statusEl) statusEl.textContent = "";
+      persist("site:" + id, dataUrls.length + " foto(s) agregada(s) — " + site.name);
+    });
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve) {
+      if (!file.type.startsWith("image/")) { resolve(null); return; }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 900;
+          var scale = Math.min(1, maxW / img.width);
+          var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.55));
+        };
+        img.onerror = function () { resolve(null); };
+        img.src = e.target.result;
+      };
+      reader.onerror = function () { resolve(null); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openLightbox(src) {
+    var box = document.createElement("div");
+    box.className = "lightbox";
+    box.innerHTML = '<button class="lightbox-close">✕</button><img src="' + src + '">';
+    box.addEventListener("click", function (e) { if (e.target === box || e.target.classList.contains("lightbox-close")) box.remove(); });
+    document.body.appendChild(box);
+  }
+
+  // ---------------- Lock modal ----------------
+
+  function openLockModal() {
+    var back = document.createElement("div");
+    back.className = "backdrop";
+    back.innerHTML = '' +
+      '<div class="modal">' +
+        '<h3>Acceso técnico</h3>' +
+        '<p>Ingresa el código para habilitar la actualización del cronograma en este dispositivo.</p>' +
+        '<input type="password" inputmode="numeric" maxlength="10" placeholder="Código" id="pin-input">' +
+        '<select class="tech-select" id="tech-select">' +
+          state.meta.technicians.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join("") +
+        '</select>' +
+        '<div class="modal-error" id="pin-error"></div>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-ghost" id="pin-cancel">Cancelar</button>' +
+          '<button class="btn btn-primary" id="pin-submit">Entrar</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var input = $("#pin-input", back);
+    input.focus();
+    function submit() {
+      if (input.value === EDIT_PIN) {
+        currentTech = $("#tech-select", back).value;
+        editMode = true;
+        back.remove();
+        render();
+        showToast("Modo técnico activado — " + currentTech);
+      } else {
+        $("#pin-error", back).textContent = "Código incorrecto.";
+      }
+    }
+    $("#pin-submit", back).addEventListener("click", submit);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+    $("#pin-cancel", back).addEventListener("click", function () { back.remove(); });
+    back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+  }
+
+  // ---------------- Persistence (Firebase Realtime Database) ----------------
+
+  function showToast(msg) {
+    var t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function persist(changedKey, toastMsg) {
+    state.meta.lastEditor = currentTech;
+    state.meta.lastEditedAt = new Date().toISOString();
+    render();
+    showToast(toastMsg || "Actualizado");
+    if (!dbReady || !dbRoot) {
+      if (configMissing) showToast("Firebase no configurado — cambio guardado solo en este dispositivo.");
+      return;
+    }
+    var updates = {};
+    updates["meta"] = state.meta;
+    if (changedKey === "transit") {
+      updates["transit"] = state.transit;
+    } else if (changedKey && changedKey.indexOf("site:") === 0) {
+      updates["sites/" + changedKey.slice(5)] = findSite(changedKey.slice(5));
+    }
+    dbRoot.update(updates).catch(function (err) {
+      console.error("firebase update failed", err);
+      showToast("No se pudo guardar — revisa tu conexión a internet.");
+    });
+  }
+
+  function initFirebase() {
+    if (configMissing || typeof firebase === "undefined") {
+      render();
+      return;
+    }
+    try { firebase.initializeApp(FIREBASE_CONFIG); } catch (e) { /* ya inicializado */ }
+    dbRoot = firebase.database().ref(ROOT_PATH);
+    firebase.auth().signInAnonymously().catch(function (e) { console.error("auth error", e); });
+
+    dbRoot.once("value").then(function (snap) {
+      if (snap.exists()) {
+        state = fromFirebaseShape(snap.val());
+      } else {
+        dbRoot.set(toFirebaseShape(state));
+      }
+      dbReady = true;
+      render();
+      dbRoot.on("value", function (snap2) {
+        if (!snap2.exists()) return;
+        state = fromFirebaseShape(snap2.val());
+        render();
+      });
+    }).catch(function (err) {
+      console.error("firebase read failed", err);
+      showToast("No se pudo conectar con la base de datos.");
+      render();
+    });
+  }
+
+  // ---------------- Init ----------------
+
+  render();
+  initFirebase();
+})();
+</script>
+</body>
+</html>
